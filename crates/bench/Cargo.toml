@@ -10,10 +10,11 @@ publish.workspace = true
 promptloom-core = { workspace = true }
 promptloom-asr = { workspace = true }
 promptloom-vocabulary = { workspace = true }
+promptloom-llm-polish = { workspace = true }
 clap = { version = "4", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 anyhow = "1"
 
 [[bin]]
-name = "promptloom-bench"
+name = "jot-bench"
 path = "src/main.rs"

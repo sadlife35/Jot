@@ -7,7 +7,27 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
     <style>
       :root {
-        color-scheme: dark;
+        color-scheme: light;
+        /* Paper + Ink theme. Revert by uncommenting the dark block below. */
+        --bg: #F4EFE6;          /* Aged paper */
+        --bg-raised: #FDFAF3;    /* Cards */
+        --bg-alt: #FDFAF3;       /* Legacy alias */
+        --bg-sunken: #ECE6D8;    /* Inputs, muted areas */
+        --fg: #1C1A17;           /* Warm near-black ink */
+        --fg-dim: #635C52;       /* Secondary text */
+        --fg-very-dim: #948A7C;  /* Tertiary */
+        --border: #D9D2C2;       /* Hairlines */
+        --border-strong: #B8AE9B;
+        --accent: #1B5E63;       /* Deep peacock teal */
+        --accent-hover: #247079;
+        --accent-dim: #6A8E90;
+        --accent-soft: #E3D9C4;  /* Cream wash for subtle backgrounds */
+        --danger: #9B3838;       /* Oxblood */
+        --danger-dim: #D9B8B8;
+        --success: #3F6B3E;      /* Moss */
+        --warning: #B07A2E;      /* Antique gold */
+
+        /* Previous dark palette — uncomment to revert
         --bg: #0F1114;
         --bg-raised: #16191F;
         --bg-alt: #16191F;
@@ -24,6 +44,8 @@
         --danger-dim: #943434;
         --success: #4ADE80;
         --warning: #F4C430;
+        */
+
         --font-display: "Fraunces", Georgia, serif;
         --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
         --font-mono: "JetBrains Mono", "Consolas", "Courier New", monospace;
@@ -129,7 +151,7 @@
         font-family: var(--font-mono);
         padding: 1px 6px;
         background: var(--accent);
-        color: #0F1114;
+        color: var(--bg);
         border-radius: 999px;
         font-weight: 600;
       }
@@ -176,7 +198,7 @@
         font-style: normal;
         font-size: 13px;
         background: var(--accent);
-        color: #0F1114;
+        color: var(--bg);
         border: none;
         border-radius: 5px;
         padding: 3px 10px;
@@ -185,7 +207,10 @@
 
       /* Promo banner */
       .pl-promo {
-        background: linear-gradient(135deg, #1A1D24 0%, #0F1114 100%);
+        background:
+          linear-gradient(145deg, rgba(27, 94, 99, 0.06), rgba(27, 94, 99, 0.02)),
+          radial-gradient(circle at top right, rgba(27, 94, 99, 0.10), transparent 60%),
+          var(--bg-raised);
         border: 1px solid var(--border);
         border-radius: 12px;
         padding: 24px 28px;
@@ -472,7 +497,7 @@
       }
       .pl-btn.primary {
         background: var(--accent);
-        color: #0F1114;
+        color: var(--bg);
         border-color: var(--accent);
         font-weight: 600;
       }
@@ -484,12 +509,12 @@
         color: var(--danger);
       }
       .pl-btn.danger:hover:not(:disabled) {
-        background: rgba(229, 115, 115, 0.08);
+        background: rgba(155, 56, 56, 0.08);
         border-color: var(--danger-dim);
       }
       .pl-btn.active {
         background: var(--accent);
-        color: #0F1114;
+        color: var(--bg);
         border-color: var(--accent);
         font-weight: 600;
       }
@@ -553,9 +578,9 @@
       }
       .pl-pill.warn .dot { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
       .pl-pill.err {
-        background: rgba(229, 115, 115, 0.1);
+        background: rgba(155, 56, 56, 0.08);
         color: var(--danger);
-        border: 1px solid rgba(229, 115, 115, 0.25);
+        border: 1px solid rgba(155, 56, 56, 0.25);
       }
       .pl-pill.err .dot { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
       .pl-pill.neutral {
@@ -747,8 +772,8 @@
         padding: 28px 28px 24px;
         margin-bottom: 20px;
         background:
-          linear-gradient(145deg, rgba(228, 167, 44, 0.08), rgba(228, 167, 44, 0.02)),
-          radial-gradient(circle at top right, rgba(228, 167, 44, 0.12), transparent 60%),
+          linear-gradient(145deg, rgba(27, 94, 99, 0.06), rgba(27, 94, 99, 0.02)),
+          radial-gradient(circle at top right, rgba(27, 94, 99, 0.10), transparent 60%),
           var(--bg-alt);
         border: 1px solid var(--border);
         overflow: hidden;
@@ -781,7 +806,7 @@
         padding: 4px 8px;
         border-radius: 4px;
       }
-      .pl-hero-close:hover { background: rgba(255,255,255,0.05); color: var(--fg); }
+      .pl-hero-close:hover { background: rgba(0,0,0,0.05); color: var(--fg); }
 
       .pl-chip-row {
         display: flex;
@@ -794,8 +819,8 @@
         gap: 6px;
         padding: 6px 12px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border-strong);
+        background: var(--accent-soft);
+        border: 1px solid var(--border);
         font-size: 12px;
         color: var(--fg);
         cursor: default;
@@ -816,7 +841,7 @@
         text-transform: uppercase;
         padding: 3px 7px;
         margin-left: 10px;
-        background: rgba(228, 167, 44, 0.15);
+        background: rgba(27, 94, 99, 0.12);
         color: var(--accent);
         border-radius: 4px;
         vertical-align: middle;
@@ -835,7 +860,7 @@
         padding: 2px 6px;
         border: 1px solid var(--border-strong);
         border-radius: 3px;
-        background: rgba(255,255,255,0.02);
+        background: rgba(0,0,0,0.03);
       }
 
       /* Stat tile row — bigger than pl-stat used elsewhere */
@@ -873,9 +898,9 @@
         border-radius: 2px;
         background: var(--border);
       }
-      .pl-heatmap-cell.l1 { background: rgba(228, 167, 44, 0.3); }
-      .pl-heatmap-cell.l2 { background: rgba(228, 167, 44, 0.55); }
-      .pl-heatmap-cell.l3 { background: rgba(228, 167, 44, 0.8); }
+      .pl-heatmap-cell.l1 { background: rgba(27, 94, 99, 0.25); }
+      .pl-heatmap-cell.l2 { background: rgba(27, 94, 99, 0.5); }
+      .pl-heatmap-cell.l3 { background: rgba(27, 94, 99, 0.75); }
       .pl-heatmap-cell.l4 { background: var(--accent); }
 
       /* Horizontal progress bar inline row (Wispr "Desktop usage") */

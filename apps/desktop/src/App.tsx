@@ -35,6 +35,7 @@ type Settings = {
   insights_enabled: boolean;
   transforms_enabled: boolean;
   auto_transform: string | null;
+  fast_mode: boolean;
 };
 
 type SessionRecord = {
@@ -123,6 +124,34 @@ type Section =
   | "transforms"
   | "scratchpad"
   | "settings";
+
+/**
+ * Jot mark — three rounded-rectangle bars (left, tall center, right)
+ * forming an audio-level waveform silhouette. All teal, on whatever
+ * background the sidebar provides. Drawn as SVG so it renders crisp at
+ * any size with no font or image dependency.
+ */
+function JotMark({ size = 32 }: { size?: number }) {
+  // Bar thickness and spacing on a 48-unit square viewBox.
+  const w = 8;      // bar width
+  const rx = w / 2; // pill ends
+  // Center bar: y 8 → 40 (height 32)
+  // Side bars:  y 16 → 32 (height 16)
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      width={size}
+      height={size}
+      aria-label="Jot"
+      style={{ display: "block", flexShrink: 0 }}
+      fill="var(--accent)"
+    >
+      <rect x={6}  y={16} width={w} height={16} rx={rx} />
+      <rect x={20} y={8}  width={w} height={32} rx={rx} />
+      <rect x={34} y={16} width={w} height={16} rx={rx} />
+    </svg>
+  );
+}
 
 function formatTime(d: Date): string {
   const h = d.getHours();
@@ -301,12 +330,7 @@ export function App() {
       {/* Sidebar */}
       <aside className="pl-sidebar">
         <div className="pl-brand">
-          <div className="pl-brand-mark">
-            <span style={{ height: 10 }} />
-            <span style={{ height: 16 }} />
-            <span style={{ height: 20 }} />
-            <span style={{ height: 14 }} />
-          </div>
+          <JotMark size={36} />
           Jot
         </div>
         <nav className="pl-nav">
@@ -356,6 +380,7 @@ export function App() {
             phaseDot={dot}
             history={history}
             onClear={() => setHistory([])}
+            onNavigate={setSection}
           />
         )}
         {section === "settings" && (
@@ -469,6 +494,7 @@ function DictationPage({
   phaseDot,
   history,
   onClear,
+  onNavigate,
 }: {
   greet: string;
   hotkey: string;
@@ -476,6 +502,7 @@ function DictationPage({
   phaseDot: string;
   history: HistEntry[];
   onClear: () => void;
+  onNavigate: (section: Section) => void;
 }) {
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text).catch(() => void 0);
@@ -495,7 +522,11 @@ function DictationPage({
           Teach your vocabulary, polish filler, and keep every byte on your
           PC. Nothing uploads to a cloud server.
         </p>
-        <button className="pl-btn primary" type="button" onClick={() => void 0}>
+        <button
+          className="pl-btn primary"
+          type="button"
+          onClick={() => onNavigate("dictionary")}
+        >
           Set up vocabulary
         </button>
       </div>
@@ -2874,6 +2905,52 @@ function SettingsPage(p: SettingsPageProps) {
 
       {/* Bundled polish (primary) */}
       <section className="pl-section">
+        <div className="pl-section-label">Fast Mode</div>
+        <div className="pl-card" style={{ marginBottom: 20 }}>
+          <label
+            style={{
+              display: "flex",
+              gap: 10,
+              alignItems: "flex-start",
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              style={{ marginTop: 3 }}
+              checked={settings?.fast_mode ?? false}
+              onChange={async (e) => {
+                try {
+                  const next = await invoke<Settings>("set_fast_mode", {
+                    enabled: e.target.checked,
+                  });
+                  setSettings(next);
+                } catch (err) {
+                  setNotices((n) => [`set_fast_mode error: ${err}`, ...n]);
+                }
+              }}
+            />
+            <div>
+              <div style={{ fontSize: 13, color: "var(--fg)" }}>
+                Skip LLM polish for faster delivery
+              </div>
+              <div
+                style={{
+                  fontSize: 12,
+                  color: "var(--fg-dim)",
+                  marginTop: 4,
+                }}
+              >
+                Shaves ~500–2000 ms off release-to-insertion latency by
+                bypassing the bundled llama polish step. Deterministic cleanup
+                (vocabulary, capitalization, voice commands, filler strip)
+                still runs. Best for short commands and quick dictation; turn
+                off when you want polished prose.
+              </div>
+            </div>
+          </label>
+        </div>
+
         <div className="pl-section-label">Transcript polish</div>
         <div className="pl-card">
           <div className="pl-card-body" style={{ marginBottom: 12 }}>

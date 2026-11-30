@@ -33,3 +33,7 @@ apps/desktop/src-tauri/target/release/bundle/
 # OS
 Thumbs.db
 .DS_Store
+
+# Benchmark artifacts — user's voice + generated reports stay local
+/benches/fixtures/
+/benches/results/

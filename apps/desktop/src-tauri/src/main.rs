@@ -390,6 +390,10 @@ fn expand_snippets(text: &str, snippets: &BTreeMap<String, String>) -> String {
 
 impl TextTransformer for PolishedVocabulary {
     fn transform(&self, text: &str) -> String {
+        // Full pipeline timing — tagged so you can grep for them in the
+        // dev log and confirm Fast Mode is actually saving time.
+        let t_pipeline_start = std::time::Instant::now();
+
         // Selection commands bypass the entire text pipeline. The sink
         // will spot the same phrase on delivery and dispatch keystrokes
         // instead of pasting. Returning the raw text avoids the LLM
@@ -405,6 +409,8 @@ impl TextTransformer for PolishedVocabulary {
         };
         let text = text.as_str();
         let mode = *self.mode.lock();
+
+        let t_deterministic_start = std::time::Instant::now();
         let after_commands = apply_commands(text, mode);
         let polished = self.polisher.polish(&after_commands);
         let after_caps = if mode.capitalize_sentences() {
@@ -413,6 +419,22 @@ impl TextTransformer for PolishedVocabulary {
             polished
         };
         let after_vocab = self.vocab.apply(&after_caps);
+        let deterministic_ms = t_deterministic_start.elapsed().as_millis();
+
+        // Fast Mode short-circuits the LLM layers entirely. Deterministic
+        // cleanup (commands, filler strip, capitalization, vocabulary) has
+        // already happened — we skip bundled llama polish AND the Ollama
+        // fallthrough to shave the biggest latency source off the release
+        // pipeline.
+        let fast_mode = self.app.state::<AppState>().settings.lock().fast_mode;
+        if fast_mode {
+            tracing::info!(
+                deterministic_ms = deterministic_ms as u64,
+                total_ms = t_pipeline_start.elapsed().as_millis() as u64,
+                "transform: fast_mode=on, skipped llama polish"
+            );
+            return after_vocab;
+        }
 
         let (bundled_enabled, enabled, model) = {
             let c = self.llm_config.lock();
@@ -423,6 +445,7 @@ impl TextTransformer for PolishedVocabulary {
         // default. Hard 2-second timeout. If the server isn't warm yet,
         // isn't bundled, or the call fails, we fall through — never block.
         let tone = self.tone_override.lock().clone();
+        let t_llama_start = std::time::Instant::now();
 
         if bundled_enabled {
             let mut slot = self.bundled_llama.lock();
@@ -441,10 +464,23 @@ impl TextTransformer for PolishedVocabulary {
                         if let Some(action) = auto.as_deref() {
                             if let Ok(transformed) = server.transform(&cleaned, action) {
                                 if !transformed.trim().is_empty() {
+                                    tracing::info!(
+                                        deterministic_ms = deterministic_ms as u64,
+                                        llama_ms = t_llama_start.elapsed().as_millis() as u64,
+                                        total_ms = t_pipeline_start.elapsed().as_millis() as u64,
+                                        auto_transform = action,
+                                        "transform: polished + auto-transformed"
+                                    );
                                     return transformed;
                                 }
                             }
                         }
+                        tracing::info!(
+                            deterministic_ms = deterministic_ms as u64,
+                            llama_ms = t_llama_start.elapsed().as_millis() as u64,
+                            total_ms = t_pipeline_start.elapsed().as_millis() as u64,
+                            "transform: polished"
+                        );
                         return cleaned;
                     }
                     Ok(_) => {
@@ -481,6 +517,12 @@ impl TextTransformer for PolishedVocabulary {
                 }
             }
         }
+        tracing::info!(
+            deterministic_ms = deterministic_ms as u64,
+            llama_ms = t_llama_start.elapsed().as_millis() as u64,
+            total_ms = t_pipeline_start.elapsed().as_millis() as u64,
+            "transform: fell through llama + ollama, delivered raw"
+        );
         after_vocab
     }
 }
@@ -618,6 +660,13 @@ struct Settings {
     /// "make_shorter", "fix_grammar". None = no auto transform.
     #[serde(default)]
     auto_transform: Option<String>,
+    /// Fast Mode — skip the bundled llama polish step entirely on every
+    /// dictation. Deterministic cleanup (commands, filler strip,
+    /// capitalization, vocabulary) still runs. Trades a small amount of
+    /// prose smoothing for ~500–2000 ms off release-to-insertion latency.
+    /// Off by default so existing users keep the polished behavior.
+    #[serde(default)]
+    fast_mode: bool,
 }
 
 fn default_true() -> bool {
@@ -2154,6 +2203,14 @@ fn set_transforms_enabled(
 }
 
 #[tauri::command]
+fn set_fast_mode(enabled: bool, state: tauri::State<'_, AppState>) -> Result<Settings, String> {
+    let mut settings = state.settings.lock();
+    settings.fast_mode = enabled;
+    save_settings(&state.settings_path, &settings).map_err(|e| e.to_string())?;
+    Ok(settings.clone())
+}
+
+#[tauri::command]
 fn insights_summary(app: AppHandle) -> insights::InsightsSummary {
     let data_dir = app
         .path()
@@ -2689,6 +2746,7 @@ fn main() {
             set_insights_enabled,
             clear_insights,
             set_transforms_enabled,
+            set_fast_mode,
             set_auto_transform,
             notetaker_start,
             notetaker_stop,
