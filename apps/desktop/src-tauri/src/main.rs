@@ -586,7 +586,7 @@ struct AppState {
     /// Live, mutable vocabulary terms. Source phrase (lowercased) →
     /// destination spelling. Mutated by the Dictionary UI; rebuilt into a
     /// `Vocabulary` and sent through `WorkerCmd::ReloadVocabulary` after
-    /// every edit. Persisted to `<project>/.promptloom/terms.yml` if a
+    /// every edit. Persisted to `<project>/.jot/terms.yml` if a
     /// project is set, otherwise to `<app_data>/terms.yml`.
     vocab_terms: Arc<Mutex<BTreeMap<String, String>>>,
     level: LevelMeter,
@@ -754,7 +754,7 @@ fn save_settings(path: &std::path::Path, settings: &Settings) -> std::io::Result
 
 fn vocabulary_from_project(project_path: &str) -> Option<Vocabulary> {
     let terms_path = std::path::Path::new(project_path)
-        .join(".promptloom")
+        .join(".jot")
         .join("terms.yml");
     match Vocabulary::load(&terms_path) {
         Ok(v) => {
@@ -770,7 +770,7 @@ fn vocabulary_from_project(project_path: &str) -> Option<Vocabulary> {
 
 /// Resolve the path we should read/write the vocabulary YAML to.
 ///
-/// Priority: a configured project folder's `.promptloom/terms.yml`;
+/// Priority: a configured project folder's `.jot/terms.yml`;
 /// otherwise a global file in the app data dir so users can manage
 /// vocabulary without creating a project.
 fn resolve_vocab_write_path(
@@ -778,7 +778,7 @@ fn resolve_vocab_write_path(
     project_path: Option<&str>,
 ) -> std::io::Result<PathBuf> {
     if let Some(p) = project_path.filter(|p| !p.trim().is_empty()) {
-        let dir = Path::new(p).join(".promptloom");
+        let dir = Path::new(p).join(".jot");
         std::fs::create_dir_all(&dir)?;
         return Ok(dir.join("terms.yml"));
     }

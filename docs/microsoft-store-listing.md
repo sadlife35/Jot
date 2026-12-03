@@ -36,7 +36,7 @@ Why Jot instead of another dictation tool?
 
 • Optional local LLM polish: if you run Ollama on your PC, Jot can send transcripts through your own local model for one additional cleanup pass. Nothing goes to a cloud server.
 
-• Project vocabulary: tell Jot your team's unusual terms (e.g. "super base" → "Supabase") in a committed .promptloom/terms.yml file.
+• Project vocabulary: tell Jot your team's unusual terms (e.g. "super base" → "Supabase") in a committed .jot/terms.yml file.
 
 • Safety-first clipboard: if you alt-tab to a different window while dictating, Jot copies the text to your clipboard instead of pasting into the wrong window. Never injects keystrokes blindly.
 
@@ -58,7 +58,7 @@ Dictation commands (comma, period, new line, open brace, backslash, all caps ...
 Three transcript modes: Normal / Code / Terminal
 Automatic filler-word stripping (um, uh, er, ah)
 Smart sentence capitalization and honorifics
-Project vocabulary from .promptloom/terms.yml
+Project vocabulary from .jot/terms.yml
 Optional local LLM polish via your own Ollama server (nothing sent to the cloud)
 Built-in privacy audit
 No account, no subscription, no network calls after model install

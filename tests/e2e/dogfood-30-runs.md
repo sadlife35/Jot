@@ -4,7 +4,7 @@
 target apps receive text, zero audio files persist afterward.
 
 Prerequisites:
-- `.promptloom/terms.yml` configured in a project folder PromptLoom is
+- `.jot/terms.yml` configured in a project folder PromptLoom is
   pointed at (via Settings → Project vocabulary).
 - Model loaded (`whisper model loaded at startup` in logs).
 - Fresh app launch; nothing in the clipboard-history that overlaps with
@@ -43,7 +43,7 @@ Pass if **4 / 4**.
 
 ## Vocabulary determinism check
 
-With a project pointed at a folder whose `.promptloom/terms.yml` contains:
+With a project pointed at a folder whose `.jot/terms.yml` contains:
 
 ```yaml
 terms:

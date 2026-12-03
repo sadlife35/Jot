@@ -1,5 +1,5 @@
 # PromptLoom project vocabulary — committed example.
-# Copy to `.promptloom/terms.yml` in a project and point PromptLoom's
+# Copy to `.jot/terms.yml` in a project and point PromptLoom's
 # Settings at that project folder. Only this one file is parsed.
 #
 # Rules:

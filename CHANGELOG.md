@@ -64,7 +64,7 @@ full behavior and known limitations as of 0.1.0.
 - whisper.cpp sidecar + SHA-256 verified model download (`ggml-base.en`)
 - Windows clipboard transaction + `Ctrl+V` paste with target-identity
   check (focus change → copy-only, never injects keystrokes)
-- Project vocabulary from `.promptloom/terms.yml`
+- Project vocabulary from `.jot/terms.yml`
 - First-run wizard: privacy, mic, model, hotkey, vocab, finish
 - Settings persistence
 - Built-in privacy audit

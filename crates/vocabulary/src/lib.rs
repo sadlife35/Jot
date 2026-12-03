@@ -1,4 +1,4 @@
-//! promptloom-vocabulary: parse `.promptloom/terms.yml` and apply
+//! promptloom-vocabulary: parse `.jot/terms.yml` and apply
 //! deterministic case-insensitive longest-match replacements. Also hosts
 //! the transcript polisher (filler stripping, repeat-loop collapse,
 //! whitespace normalization) in `polish`.

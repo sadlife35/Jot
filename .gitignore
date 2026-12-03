@@ -8,8 +8,8 @@ apps/desktop/dist/
 .vite/
 
 # Local user state
-.promptloom/terms.yml
-!.promptloom/terms.yml.example
+.jot/terms.yml
+!.jot/terms.yml.example
 
 # Models (never committed; downloaded on demand)
 models/*.bin

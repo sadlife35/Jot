@@ -5,7 +5,7 @@ Status: accepted.
 ## Context
 
 M4 must let the user point PromptLoom at one project at a time, load its
-committed `.promptloom/terms.yml`, apply deterministic corrections to each
+committed `.jot/terms.yml`, apply deterministic corrections to each
 transcript, and remember the choice across launches. The spec forbids any
 automatic repository crawling, team sync, or multi-project state.
 
@@ -15,7 +15,7 @@ automatic repository crawling, team sync, or multi-project state.
   Contains the chosen `project_path` (nullable) and a cached `terms_count`
   for the Settings UI. Serde JSON, pretty-printed, no secrets.
 - **One project at a time.** The user picks a folder via a native dialog
-  (`tauri-plugin-dialog`). PromptLoom reads **only** `<project>/.promptloom/terms.yml`
+  (`tauri-plugin-dialog`). PromptLoom reads **only** `<project>/.jot/terms.yml`
   — nothing else is scanned.
 - **Hot-swap on save.** Changing the project folder reloads the vocabulary
   and swaps it into the running orchestrator via `Orchestrator::components()`

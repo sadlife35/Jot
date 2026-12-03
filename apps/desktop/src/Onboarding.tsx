@@ -547,7 +547,7 @@ export function Onboarding(props: { onFinish: () => void }) {
           <div className="pl-card">
             <div className="pl-card-body" style={{ marginBottom: 12 }}>
               Point Jot at one folder that contains{" "}
-              <code className="pl-inline">.promptloom/terms.yml</code>. It only
+              <code className="pl-inline">.jot/terms.yml</code>. It only
               reads that one file — it does not crawl your project. Corrections
               are applied after transcription, before paste.
             </div>

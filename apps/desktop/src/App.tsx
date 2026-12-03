@@ -3190,7 +3190,7 @@ function SettingsPage(p: SettingsPageProps) {
         <div className="pl-card">
           <div className="pl-card-body" style={{ marginBottom: 10 }}>
             Choose a project folder containing{" "}
-            <code className="pl-inline">.promptloom/terms.yml</code>.
+            <code className="pl-inline">.jot/terms.yml</code>.
           </div>
           {settings?.project_path ? (
             <>
